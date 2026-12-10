@@ -301,4 +301,31 @@ describe("loader", () => {
       );
     });
   });
+  describe("compareFn", () => {
+    it("should sort files by code point order by default", async () => {
+      await loader.call(context, '@import "./sort/*.scss";');
+
+      const [err, source] = callback.getCall(0).args;
+
+      expect(err).to.be.null;
+      expect(cleanSource(source)).to.equal(
+        '@import "/mock/sort/B.scss"; @import "/mock/sort/_b.scss"; @import "/mock/sort/a.scss";',
+      );
+    });
+
+    it("should sort files with a custom compare function", async () => {
+      getOptions.callsFake(() => ({
+        compareFn: (a, b) => a.localeCompare(b, "en"),
+      }));
+
+      await loader.call(context, '@import "./sort/*.scss";');
+
+      const [err, source] = callback.getCall(0).args;
+
+      expect(err).to.be.null;
+      expect(cleanSource(source)).to.equal(
+        '@import "/mock/sort/_b.scss"; @import "/mock/sort/a.scss"; @import "/mock/sort/B.scss";',
+      );
+    });
+  });
 });
