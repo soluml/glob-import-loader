@@ -1,11 +1,22 @@
 const path = require("path");
 const glob = require("glob");
-const replaceAsync = require("string-replace-async");
-const loaderUtils = require("loader-utils");
 const enhancedResolver = require("enhanced-resolve");
-require("array-flat-polyfill");
 
 const NODE_MODULES_STR = "/node_modules/";
+
+// Like String.prototype.replace with a global regex, but awaits an async replacer.
+async function replaceAsync(string, regex, replacer) {
+  const replacements = [];
+
+  string.replace(regex, (...args) => {
+    replacements.push(replacer(...args));
+    return "";
+  });
+
+  const results = await Promise.all(replacements);
+
+  return string.replace(regex, () => results.shift());
+}
 
 module.exports = async function (source) {
   this.cacheable && this.cacheable(true);
@@ -19,7 +30,7 @@ module.exports = async function (source) {
     /@(use|forward) +( ?([\'\"])(.*?)\2 *)(?: +as +(.*?))? *;/gm;
   const options = Object.assign(
     { ignoreNodeModules: !source.includes(NODE_MODULES_STR) },
-    loaderUtils.getOptions(this)
+    this.getOptions()
   );
   const basePath = path.dirname(this.resourcePath);
   const resolvePaths = (pathToResolve) => {

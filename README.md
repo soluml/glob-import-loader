@@ -109,6 +109,8 @@ Expands into
 npm install glob-import-loader --save-dev
 ```
 
+Requires Node.js 20 or 22+ and webpack 5. For webpack 4 or Node.js 18, use `glob-import-loader@3`.
+
 ## Usage
 
 You can use it one of two ways, the recommended way is to use it as a preloader
