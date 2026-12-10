@@ -1,11 +1,10 @@
 const path = require("path");
 const chai = require("chai");
 const sinon = require("sinon");
-const loaderUtils = require("loader-utils");
 const loader = require("../");
 
 const { expect, assert } = chai;
-const getOptions = sinon.stub(loaderUtils, "getOptions");
+const getOptions = sinon.stub();
 
 let context = {};
 let callback;
@@ -22,6 +21,7 @@ beforeEach(async () => {
   context = {
     async: () => callback,
     emitWarning: sinon.stub(),
+    getOptions,
     resourcePath: path.resolve(__dirname, "mock", "test.js"),
   };
 
@@ -104,13 +104,13 @@ describe("loader", () => {
     it("node modules should be imported only if specified", async () => {
       await loader.call(
         context,
-        'import "../../node_modules/array-flat-polyfill/*.js";',
+        'import "../../node_modules/glob/*.json";',
       );
 
       let [err, source] = callback.getCall(0).args;
       expect(err).to.be.null;
       expect(cleanSource(source)).to.equal(
-        `import "${ROOT_DIR}/node_modules/array-flat-polyfill/index.js";`,
+        `import "${ROOT_DIR}/node_modules/glob/package.json";`,
       );
     });
 
@@ -298,6 +298,33 @@ describe("loader", () => {
       expect(err).to.be.null;
       expect(cleanSource(source)).to.equal(
         'import "/mock/modules/fake_module/a.js"; import "/mock/modules/fake_module/b.js";',
+      );
+    });
+  });
+  describe("compareFn", () => {
+    it("should sort files by code point order by default", async () => {
+      await loader.call(context, '@import "./sort/*.scss";');
+
+      const [err, source] = callback.getCall(0).args;
+
+      expect(err).to.be.null;
+      expect(cleanSource(source)).to.equal(
+        '@import "/mock/sort/B.scss"; @import "/mock/sort/_b.scss"; @import "/mock/sort/a.scss";',
+      );
+    });
+
+    it("should sort files with a custom compare function", async () => {
+      getOptions.callsFake(() => ({
+        compareFn: (a, b) => a.localeCompare(b, "en"),
+      }));
+
+      await loader.call(context, '@import "./sort/*.scss";');
+
+      const [err, source] = callback.getCall(0).args;
+
+      expect(err).to.be.null;
+      expect(cleanSource(source)).to.equal(
+        '@import "/mock/sort/_b.scss"; @import "/mock/sort/a.scss"; @import "/mock/sort/B.scss";',
       );
     });
   });

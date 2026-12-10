@@ -109,6 +109,8 @@ Expands into
 npm install glob-import-loader --save-dev
 ```
 
+Requires Node.js 20 or 22+ and webpack 5. For webpack 4 or Node.js 18, use `glob-import-loader@3`.
+
 ## Usage
 
 You can use it one of two ways, the recommended way is to use it as a preloader
@@ -150,6 +152,7 @@ import "glob-import-loader!foo/bar.js";
 |           **[`resolve`](#resolve)**           |  `{Object}`  |    `{}`     | Your Webpack resolution ([`resolve`](https://webpack.js.org/configuration/resolve/)) rules.                                                        |
 |            **[`banner`](#banner)**            | `{Function}` | `undefined` | An optional function for how wildcard variables should display. Useful for things such as HMR Where names must be predictable.                     |
 | **[`ignoreNodeModules`](#ignoreNodeModules)** | `{Boolean}`  |  `true`\*   | Determines whether files under `node_modules` should be ignored. By default, they are ignored unless "node_modules" is present in the glob string. |
+|         **[`compareFn`](#compareFn)**         | `{Function}` | `undefined` | An optional compare function used to sort the matched files. By default, files are sorted with `Array.prototype.sort()`.                          |
 
 ### `resolve`
 
@@ -288,4 +291,40 @@ import cmpts from "../**/*.js"; // node_modules are not included by default
 
 ```js
 import cmpts from "../node_modules/**/*.js"; // node_modules are included by default
+```
+
+### `compareFn`
+
+Type: `Function`
+Default: `undefined` (files are sorted with `Array.prototype.sort()`, i.e. by UTF-16 code unit order)
+
+A compare function passed to `Array.prototype.sort()` to control the order in which matched files are imported. This matters when the import order affects the result, such as with CSS where later rules override earlier ones.
+
+#### `compareFn` Example:
+
+To sort files the same way as `glob-import-loader@1.x` (which relied on `glob@7`'s default sorting):
+
+**webpack.config.js**
+
+```js
+module.exports = {
+  module: {
+    rules: [
+      {
+        test: /\.s?css$/,
+        use: [
+          "style-loader",
+          "css-loader",
+          "sass-loader",
+          {
+            loader: "glob-import-loader",
+            options: {
+              compareFn: (a, b) => a.localeCompare(b, "en"),
+            },
+          },
+        ],
+      },
+    ],
+  },
+};
 ```

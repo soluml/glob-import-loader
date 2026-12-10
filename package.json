@@ -1,6 +1,6 @@
 {
   "name": "glob-import-loader",
-  "version": "3.0.1",
+  "version": "4.0.0",
   "description": "Webpack loader that enables glob patterns in ES6 imports.",
   "license": "MIT",
   "main": "index.js",
@@ -15,19 +15,16 @@
     "es6"
   ],
   "dependencies": {
-    "array-flat-polyfill": "^1.0.1",
     "enhanced-resolve": "^5.19.0",
-    "glob": "^14.0.9",
-    "loader-utils": "^2.0.0",
-    "string-replace-async": "^2.0.0"
+    "glob": "^15.0.3"
   },
   "devDependencies": {
-    "chai": "^4.3.4",
+    "chai": "^6.3.0",
     "mocha": "^12.0.3",
-    "sinon": "^12.0.1"
+    "sinon": "^22.1.0"
   },
   "engines": {
-    "node": "18 || 20 || >=22"
+    "node": "20 || >=22"
   },
   "scripts": {
     "test": "mocha"
@@ -41,5 +38,8 @@
       "glob": "$glob",
       "minimatch": "^11.0.12"
     }
+  },
+  "peerDependencies": {
+    "webpack": "^5.0.0"
   }
 }
