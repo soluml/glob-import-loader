@@ -33,6 +33,10 @@ module.exports = async function (source) {
     this.getOptions()
   );
   const basePath = path.dirname(this.resourcePath);
+  const sortFiles = (files) =>
+    typeof options.compareFn === "function"
+      ? files.sort(options.compareFn)
+      : files.sort();
   const resolvePaths = (pathToResolve) => {
     return new Promise((resolve, reject) => {
       const tempMissing = [];
@@ -58,14 +62,14 @@ module.exports = async function (source) {
 
             if (Array.isArray(missing)) {
               let filteredMissing = missing
-                .map((M) => glob.sync(M).sort())
+                .map((M) => sortFiles(glob.sync(M)))
                 .flat()
                 .filter(missingFilter);
 
               if (!filteredMissing.length) {
-                filteredMissing = glob
-                  .sync(path.resolve(basePath, pathToResolve))
-                  .filter(missingFilter);
+                filteredMissing = sortFiles(
+                  glob.sync(path.resolve(basePath, pathToResolve))
+                ).filter(missingFilter);
 
                 if (!filteredMissing.length) {
                   this.emitWarning(
